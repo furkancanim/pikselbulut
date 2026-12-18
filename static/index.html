@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PikselBulut — Görsel Optimizasyon &amp; Filigran Servisi</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo-mark">PB</div>
+        <div>
+          <h1>PikselBulut</h1>
+          <p class="subtitle">Bulut Tabanlı Görsel Optimizasyon &amp; Filigran Servisi</p>
+        </div>
+      </div>
+      <div class="env-pill" id="envBadge">
+        <span class="dot"></span>
+        <span id="envText">Ortam yükleniyor...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card stats-strip">
+      <div class="stat-item">
+        <span class="stat-label">Çalışma Modeli</span>
+        <strong id="statMode">—</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Sağlayıcı / Altyapı</span>
+        <strong id="statProvider">—</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">İşlenen Görsel</span>
+        <strong id="statCount">0</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Toplam Tasarruf</span>
+        <strong id="statSaved">0 KB</strong>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Depolama Boş Alan</span>
+        <strong id="statDisk">—</strong>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2>1. Görsel Yükle ve Ayarla</h2>
+          <button type="button" class="btn-secondary btn-sm" id="sampleBtn">Örnek Görsel Üret</button>
+        </div>
+
+        <form id="uploadForm" class="form-stack">
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" name="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+            <div class="dropzone-content">
+              <div class="upload-icon">⬆</div>
+              <strong id="fileLabel">Görsel seçin veya buraya sürükleyin</strong>
+              <span class="muted">PNG, JPG, WEBP veya BMP — En fazla 10 MB</span>
+            </div>
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Çıktı Formatı</span>
+              <select id="outputFormat" name="output_format">
+                <option value="WEBP" selected>WEBP (En iyi sıkıştırma)</option>
+                <option value="JPEG">JPEG</option>
+                <option value="PNG">PNG (Kayıpsız)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Kalite (<span id="qualityVal">80</span>%)</span>
+              <input type="range" id="quality" name="quality" min="10" max="95" value="80" />
+            </label>
+
+            <label class="field">
+              <span>Maks. Genişlik (px, opsiyonel)</span>
+              <input type="number" id="maxWidth" name="max_width" min="64" max="8000" placeholder="Örn. 1280" />
+            </label>
+
+            <label class="field">
+              <span>Filigran Konumu</span>
+              <select id="watermarkPosition" name="watermark_position">
+                <option value="bottom-right" selected>Sağ Alt</option>
+                <option value="center">Orta</option>
+                <option value="top-left">Sol Üst</option>
+                <option value="tiled">Tekrarlı Koruma (Tiled)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Filigran Metni (boş bırakılırsa eklenmez)</span>
+            <input type="text" id="watermarkText" name="watermark_text" value="© PikselBulut — YMH437" maxlength="60" />
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="grayscale" name="grayscale" />
+            <span>Siyah-Beyaz (Grayscale) filtresi uygula</span>
+          </label>
+
+          <button type="submit" class="btn-primary" id="submitBtn">Görseli İşle ve Depola</button>
+          <p class="error-box" id="errorBox" hidden></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>2. İşlem Sonucu</h2>
+          <a id="downloadLink" class="btn-secondary btn-sm" href="#" hidden>İndir</a>
+        </div>
+
+        <div id="resultEmpty" class="empty-state">
+          <p>Bir görsel işlediğinizde boyut karşılaştırması, filigranlı önizleme, renk paleti ve ham JSON API yanıtı burada görünür.</p>
+        </div>
+
+        <div id="resultPanel" hidden>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <span class="muted">Orijinal Boyut</span>
+              <strong id="resOrigSize">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">İşlenmiş Boyut</span>
+              <strong id="resProcSize">—</strong>
+            </div>
+            <div class="metric-box highlight">
+              <span class="muted">Tasarruf</span>
+              <strong id="resSavings">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="muted">İşlem Süresi</span>
+              <strong id="resTime">—</strong>
+            </div>
+          </div>
+
+          <div class="preview-pair">
+            <figure>
+              <figcaption>Orijinal (<span id="resOrigDim"></span>)</figcaption>
+              <img id="origPreview" alt="Orijinal görsel" />
+            </figure>
+            <figure>
+              <figcaption>İşlenmiş (<span id="resProcDim"></span>)</figcaption>
+              <img id="procPreview" alt="İşlenmiş görsel" />
+            </figure>
+          </div>
+
+          <div class="palette-section">
+            <span class="muted">Baskın Renk Paleti:</span>
+            <div id="colorPalette" class="swatches"></div>
+          </div>
+
+          <details class="json-details" open>
+            <summary>REST API JSON Yanıtı (POST /api/images)</summary>
+            <pre id="jsonOutput"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Depolama Arşivi (Veritabanı + Disk)</h2>
+        <div class="header-actions">
+          <a href="/api/health" target="_blank" class="btn-secondary btn-sm">/api/health JSON</a>
+          <a href="/docs" target="_blank" class="btn-secondary btn-sm">Swagger API Docs</a>
+        </div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid">
+        <p class="muted">Henüz işlenmiş görsel yok.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>PikselBulut • YMH437 Bulut Bilişim Dönem Projesi — Furkan Canım (22290910)</span>
+      <span id="footerRuntime" class="muted"></span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

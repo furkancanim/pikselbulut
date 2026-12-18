@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: pikselbulut-paas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -k uvicorn.workers.UvicornWorker -w 2 -b 0.0.0.0:$PORT app.main:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEPLOY_MODE
+        value: PaaS
+      - key: CLOUD_PROVIDER
+        value: Render Web Service (Yönetilen Python Platformu)
+      - key: STORAGE_DIR
+        value: /tmp/pikselbulut-data
+      - key: MAX_UPLOAD_MB
+        value: "10"
