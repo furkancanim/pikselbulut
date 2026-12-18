@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn -k uvicorn.workers.UvicornWorker -w 2 -b 0.0.0.0:$PORT app.main:app
+    startCommand: gunicorn -k uvicorn.workers.UvicornWorker -w 2 --timeout 120 -b 0.0.0.0:$PORT app.main:app
     healthCheckPath: /api/health
     envVars:
       - key: PYTHON_VERSION
@@ -16,4 +16,4 @@ services:
       - key: STORAGE_DIR
         value: /tmp/pikselbulut-data
       - key: MAX_UPLOAD_MB
-        value: "10"
+        value: "25"

@@ -13,6 +13,7 @@ class Settings:
     storage_dir: Path
     originals_dir: Path
     processed_dir: Path
+    jobs_dir: Path
     db_path: Path
     max_upload_mb: int
 
@@ -23,10 +24,12 @@ def load_settings() -> Settings:
     storage_dir = Path(storage_env).resolve()
     originals_dir = storage_dir / "originals"
     processed_dir = storage_dir / "processed"
+    jobs_dir = storage_dir / "jobs"
     db_path = Path(os.getenv("DB_PATH", str(storage_dir / "pikselbulut.db"))).resolve()
 
     originals_dir.mkdir(parents=True, exist_ok=True)
     processed_dir.mkdir(parents=True, exist_ok=True)
+    jobs_dir.mkdir(parents=True, exist_ok=True)
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
     return Settings(
@@ -36,6 +39,7 @@ def load_settings() -> Settings:
         storage_dir=storage_dir,
         originals_dir=originals_dir,
         processed_dir=processed_dir,
+        jobs_dir=jobs_dir,
         db_path=db_path,
-        max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", "10")),
+        max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", "25")),
     )

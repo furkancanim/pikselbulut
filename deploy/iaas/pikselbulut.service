@@ -1,5 +1,5 @@
 [Unit]
-Description=PikselBulut FastAPI Image Processing Service (IaaS)
+Description=PikselBulut Cloud Document & Image Suite (IaaS)
 After=network.target
 
 [Service]
@@ -9,8 +9,8 @@ WorkingDirectory=/opt/pikselbulut
 Environment="DEPLOY_MODE=IaaS"
 Environment="CLOUD_PROVIDER=Azure Virtual Machine (Ubuntu 24.04 + Nginx + Managed Disk)"
 Environment="STORAGE_DIR=/mnt/pikselbulut-data"
-Environment="MAX_UPLOAD_MB=10"
-ExecStart=/opt/pikselbulut/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 -b 127.0.0.1:8000 app.main:app
+Environment="MAX_UPLOAD_MB=25"
+ExecStart=/opt/pikselbulut/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 --timeout 120 -b 127.0.0.1:8000 app.main:app
 Restart=always
 RestartSec=3
 
