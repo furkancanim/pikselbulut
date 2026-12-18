@@ -3,188 +3,414 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PikselBulut — Görsel Optimizasyon &amp; Filigran Servisi</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <title>PikselBulut — Bulut Görsel Optimizasyon &amp; Filigran Stüdyosu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
   <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="logo-mark">PB</div>
-        <div>
-          <h1>PikselBulut</h1>
-          <p class="subtitle">Bulut Tabanlı Görsel Optimizasyon &amp; Filigran Servisi</p>
-        </div>
-      </div>
-      <div class="env-pill" id="envBadge">
-        <span class="dot"></span>
-        <span id="envText">Ortam yükleniyor...</span>
-      </div>
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14" cy="14" r="5" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="20.5" cy="7.5" r="2" fill="#FF4D2D" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>PikselBulut</strong>
+          <small class="mono">OPTİK STÜDYO</small>
+        </span>
+      </a>
+
+      <nav class="nav-pills" aria-label="Gezinme">
+        <a href="#studio" class="nav-pill active">Stüdyo</a>
+        <a href="#archive" class="nav-pill">Arşiv <span class="pill-badge mono" id="navArchiveCount">0</span></a>
+        <a href="/docs" target="_blank" class="nav-pill">API Docs <span class="ext-arrow">↗</span></a>
+      </nav>
+
+      <button type="button" class="telemetry-pill" id="envTrigger" title="Sunucu ve depolama telemetrisini aç">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span class="tele-mode mono" id="envModeShort">YÜKLENİYOR</span>
+        <span class="tele-sep" aria-hidden="true">·</span>
+        <span class="tele-provider" id="envProviderShort">Bulut Telemetrisi</span>
+        <svg class="tele-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
     </div>
   </header>
 
-  <main class="container main-grid">
-    <section class="card stats-strip">
-      <div class="stat-item">
-        <span class="stat-label">Çalışma Modeli</span>
-        <strong id="statMode">—</strong>
+  <main class="shell" id="studio">
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <div class="eyebrow mono">
+          <span class="eyebrow-dot"></span>
+          BULUT GÖRSEL İŞLEME MOTORU · WEBP / JPEG / PNG
+        </div>
+        <h1>
+          Görselleri <span class="serif-accent">hassas</span> biçimde sıkıştırın, damgalayın ve depolayın.
+        </h1>
       </div>
-      <div class="stat-item">
-        <span class="stat-label">Sağlayıcı / Altyapı</span>
-        <strong id="statProvider">—</strong>
-      </div>
-      <div class="stat-item">
-        <span class="stat-label">İşlenen Görsel</span>
-        <strong id="statCount">0</strong>
-      </div>
-      <div class="stat-item">
-        <span class="stat-label">Toplam Tasarruf</span>
-        <strong id="statSaved">0 KB</strong>
-      </div>
-      <div class="stat-item">
-        <span class="stat-label">Depolama Boş Alan</span>
-        <strong id="statDisk">—</strong>
+
+      <div class="hero-kpis">
+        <div class="kpi-tile">
+          <span class="kpi-k mono">İŞLENEN</span>
+          <strong class="kpi-v mono" id="kpiCount">0</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-k mono">KAZANILAN ALAN</span>
+          <strong class="kpi-v mono emerald" id="kpiSaved">0 B</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-k mono">ORT. GECİKME</span>
+          <strong class="kpi-v mono" id="kpiAvgTime">—</strong>
+        </div>
       </div>
     </section>
 
-    <section class="workspace-grid">
-      <div class="card">
-        <div class="card-header">
-          <h2>1. Görsel Yükle ve Ayarla</h2>
-          <button type="button" class="btn-secondary btn-sm" id="sampleBtn">Örnek Görsel Üret</button>
+    <section class="studio-grid">
+      <!-- OPTICAL VIEWPORT -->
+      <div class="viewport-shell">
+        <div class="viewport-bar">
+          <div class="mode-switcher" role="tablist" aria-label="Görünüm modu">
+            <button type="button" class="mode-tab active" data-view="compare" disabled>Karşılaştır</button>
+            <button type="button" class="mode-tab" data-view="processed" disabled>İşlenmiş</button>
+            <button type="button" class="mode-tab" data-view="original" disabled>Orijinal</button>
+            <button type="button" class="mode-tab" data-view="json" disabled>API JSON</button>
+          </div>
+
+          <div class="viewport-bar-right">
+            <button type="button" class="bar-btn ghost" id="pickAnotherBtn" hidden>Yeni Görsel</button>
+            <a id="stageDownloadBtn" class="bar-btn accent" href="#" hidden>
+              <span>İndir</span>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 3V10.5M8 10.5L5 7.5M8 10.5L11 7.5M3 13H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
         </div>
 
-        <form id="uploadForm" class="form-stack">
-          <label class="dropzone" id="dropzone">
-            <input type="file" id="fileInput" name="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
-            <div class="dropzone-content">
-              <div class="upload-icon">⬆</div>
-              <strong id="fileLabel">Görsel seçin veya buraya sürükleyin</strong>
-              <span class="muted">PNG, JPG, WEBP veya BMP — En fazla 10 MB</span>
+        <div class="viewport-canvas" id="stageViewport">
+          <input type="file" id="fileInput" name="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+
+          <!-- Processing laser scan overlay -->
+          <div class="scan-overlay" id="scanOverlay" hidden>
+            <div class="scan-beam"></div>
+            <div class="scan-pill mono">SUNUCUDA İŞLENİYOR…</div>
+          </div>
+
+          <!-- 1. Empty Viewfinder State -->
+          <div class="empty-viewfinder" id="emptyStage">
+            <div class="drop-frame" id="dropzone">
+              <span class="corner tl" aria-hidden="true"></span>
+              <span class="corner tr" aria-hidden="true"></span>
+              <span class="corner bl" aria-hidden="true"></span>
+              <span class="corner br" aria-hidden="true"></span>
+
+              <div class="aperture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <path d="M16 7V25M7 16H25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </div>
+
+              <h2>Görselinizi sahneye bırakın</h2>
+              <p>PNG, JPEG, WEBP veya BMP — 10 MB'a kadar sunucu tarafı sıkıştırma ve filigran</p>
+
+              <div class="drop-actions">
+                <button type="button" class="btn-solid-light" id="browseBtn">Bilgisayardan Seç</button>
+              </div>
+
+              <div class="sample-strip">
+                <span class="sample-heading mono">VEYA STÜDYO ÖRNEĞİYLE HEMEN DENE</span>
+                <div class="sample-cards" id="sampleCards"></div>
+              </div>
             </div>
-          </label>
+          </div>
 
-          <div class="field-grid">
-            <label class="field">
-              <span>Çıktı Formatı</span>
-              <select id="outputFormat" name="output_format">
-                <option value="WEBP" selected>WEBP (En iyi sıkıştırma)</option>
-                <option value="JPEG">JPEG</option>
-                <option value="PNG">PNG (Kayıpsız)</option>
-              </select>
-            </label>
+          <!-- 2. Local Live-Preview State (Before Server Submit) -->
+          <div class="stage-pane" id="localPreviewStage" hidden>
+            <div class="live-canvas-wrap" id="liveCanvasWrap">
+              <img id="localPreviewImg" alt="Canlı önizleme" />
+              <div class="live-wm-layer" id="liveWmLayer" aria-hidden="true"></div>
+            </div>
+            <div class="hud-chip top-left mono">CANLI ÖNİZLEME · HENÜZ DEPOLANMADI</div>
+            <div class="hud-chip bottom-center mono" id="localFileMeta"></div>
+          </div>
 
-            <label class="field">
-              <span>Kalite (<span id="qualityVal">80</span>%)</span>
-              <input type="range" id="quality" name="quality" min="10" max="95" value="80" />
-            </label>
+          <!-- 3. Interactive Before/After Curtain Comparison -->
+          <div class="stage-pane compare-pane" id="compareStage" hidden>
+            <img id="compareProcessedImg" class="compare-img" alt="İşlenmiş görsel" draggable="false" />
+            <img id="compareOriginalImg" class="compare-img compare-orig" alt="Orijinal görsel" draggable="false" />
+            <div class="curtain-line" id="compareDivider">
+              <div class="curtain-knob" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M7.5 6L3.5 10L7.5 14M12.5 6L16.5 10L12.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+            <div class="hud-chip top-left mono" id="badgeOrig">ORİJİNAL</div>
+            <div class="hud-chip top-right mono" id="badgeProc">İŞLENMİŞ</div>
+            <div class="hud-chip bottom-center mono subtle-hint">Karşılaştırmak için sürükleyin</div>
+          </div>
 
-            <label class="field">
-              <span>Maks. Genişlik (px, opsiyonel)</span>
-              <input type="number" id="maxWidth" name="max_width" min="64" max="8000" placeholder="Örn. 1280" />
-            </label>
+          <!-- 4. Single Processed / Original View -->
+          <div class="stage-pane" id="singleResultStage" hidden>
+            <img id="singleResultImg" alt="Görsel inceleme" />
+            <div class="hud-chip top-left mono" id="singleBadge">İŞLENMİŞ</div>
+          </div>
 
-            <label class="field">
-              <span>Filigran Konumu</span>
-              <select id="watermarkPosition" name="watermark_position">
-                <option value="bottom-right" selected>Sağ Alt</option>
-                <option value="center">Orta</option>
-                <option value="top-left">Sol Üst</option>
-                <option value="tiled">Tekrarlı Koruma (Tiled)</option>
-              </select>
+          <!-- 5. Raw REST API JSON Response View -->
+          <div class="json-pane" id="jsonStage" hidden>
+            <div class="json-bar">
+              <div class="json-status mono">
+                <span class="status-201">201 CREATED</span>
+                <span>POST /api/images</span>
+              </div>
+              <button type="button" class="bar-btn ghost" id="copyJsonBtn">JSON Kopyala</button>
+            </div>
+            <pre class="mono" id="jsonOutput"></pre>
+          </div>
+        </div>
+
+        <!-- Bottom Optical HUD (Visible after server processing) -->
+        <div class="viewport-hud" id="stageFooter" hidden>
+          <div class="hud-metrics">
+            <div class="hud-stat">
+              <span class="hud-k mono">BOYUT</span>
+              <span class="hud-v mono"><span id="resOrigSize">—</span> <span class="dim-arrow">→</span> <strong id="resProcSize">—</strong></span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-k mono">TASARRUF</span>
+              <span class="hud-v mono emerald" id="resSavings">—</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-k mono">ÇÖZÜNÜRLÜK</span>
+              <span class="hud-v mono" id="resDim">—</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-k mono">SUNUCU SÜRESİ</span>
+              <span class="hud-v mono" id="resTime">—</span>
+            </div>
+          </div>
+
+          <div class="hud-palette">
+            <span class="hud-k mono">BASKIN PALET</span>
+            <div class="swatches" id="colorPalette"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRECISION INSPECTOR SIDEBAR -->
+      <aside class="inspector">
+        <form id="uploadForm" class="inspector-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Parametreler</h2>
+              <p class="panel-sub mono" id="selectedFileBadge">Görsel bekleniyor</p>
+            </div>
+            <span class="panel-step mono">01</span>
+          </div>
+
+          <!-- Output Format -->
+          <div class="param-group">
+            <label class="param-label">Çıktı Formatı</label>
+            <div class="seg-control" id="formatSegment" role="radiogroup" aria-label="Çıktı Formatı">
+              <button type="button" class="seg-item active" data-value="WEBP">
+                <strong class="mono">WEBP</strong>
+                <span>Web ideal</span>
+              </button>
+              <button type="button" class="seg-item" data-value="JPEG">
+                <strong class="mono">JPEG</strong>
+                <span>Standart</span>
+              </button>
+              <button type="button" class="seg-item" data-value="PNG">
+                <strong class="mono">PNG</strong>
+                <span>Kayıpsız</span>
+              </button>
+            </div>
+            <input type="hidden" id="outputFormat" name="output_format" value="WEBP" />
+          </div>
+
+          <!-- Compression Quality -->
+          <div class="param-group" id="qualityBlock">
+            <div class="param-row">
+              <label class="param-label" for="quality">Sıkıştırma Kalitesi</label>
+              <span class="value-badge mono"><span id="qualityVal">80</span>%</span>
+            </div>
+            <div class="slider-shell">
+              <input type="range" id="quality" name="quality" class="precision-slider" min="10" max="95" value="80" />
+            </div>
+            <div class="chip-strip">
+              <button type="button" class="chip" data-quality="65">Ekonomik 65%</button>
+              <button type="button" class="chip active" data-quality="80">Dengeli 80%</button>
+              <button type="button" class="chip" data-quality="92">Yüksek 92%</button>
+            </div>
+          </div>
+
+          <!-- Max Width -->
+          <div class="param-group">
+            <div class="param-row">
+              <label class="param-label" for="maxWidth">Maksimum Genişlik</label>
+              <span class="param-unit mono">PX</span>
+            </div>
+            <div class="chip-strip">
+              <button type="button" class="chip active" data-width="">Orijinal</button>
+              <button type="button" class="chip" data-width="1920">1920</button>
+              <button type="button" class="chip" data-width="1280">1280</button>
+              <button type="button" class="chip" data-width="800">800</button>
+            </div>
+            <input type="number" id="maxWidth" name="max_width" class="field-input mono" min="64" max="8000" placeholder="Özel piksel (örn. 1080)" />
+          </div>
+
+          <!-- Watermark -->
+          <div class="param-group">
+            <div class="param-row">
+              <label class="param-label" for="watermarkText">Filigran Damgası</label>
+              <span class="param-unit mono">CANLI</span>
+            </div>
+            <input type="text" id="watermarkText" name="watermark_text" class="field-input" value="© Furkan Canım" maxlength="60" placeholder="Filigran istemiyorsanız boş bırakın" />
+
+            <div class="pos-picker" id="positionGrid" role="radiogroup" aria-label="Filigran Konumu">
+              <button type="button" class="pos-cell" data-pos="top-left">
+                <span class="mini-screen tl"><i></i></span>
+                <span>Sol Üst</span>
+              </button>
+              <button type="button" class="pos-cell active" data-pos="bottom-right">
+                <span class="mini-screen br"><i></i></span>
+                <span>Sağ Alt</span>
+              </button>
+              <button type="button" class="pos-cell" data-pos="center">
+                <span class="mini-screen ctr"><i></i></span>
+                <span>Orta</span>
+              </button>
+              <button type="button" class="pos-cell" data-pos="tiled">
+                <span class="mini-screen tile"><i></i><i></i><i></i><i></i></span>
+                <span>Tekrarlı</span>
+              </button>
+            </div>
+            <input type="hidden" id="watermarkPosition" name="watermark_position" value="bottom-right" />
+          </div>
+
+          <!-- Grayscale -->
+          <div class="param-group switch-row">
+            <div>
+              <span class="param-label">Monokrom (Siyah-Beyaz)</span>
+              <p class="switch-desc">Anlık önizleme ve sunucu tarafı tonlama</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="grayscale" name="grayscale" />
+              <span class="toggle-track"></span>
             </label>
           </div>
 
-          <label class="field">
-            <span>Filigran Metni (boş bırakılırsa eklenmez)</span>
-            <input type="text" id="watermarkText" name="watermark_text" value="© PikselBulut — YMH437" maxlength="60" />
-          </label>
+          <p class="error-msg" id="errorBox" hidden></p>
 
-          <label class="checkbox-row">
-            <input type="checkbox" id="grayscale" name="grayscale" />
-            <span>Siyah-Beyaz (Grayscale) filtresi uygula</span>
-          </label>
-
-          <button type="submit" class="btn-primary" id="submitBtn">Görseli İşle ve Depola</button>
-          <p class="error-box" id="errorBox" hidden></p>
+          <button type="submit" class="primary-cta" id="submitBtn">
+            <span class="cta-text">Bulutta İşle ve Depola</span>
+            <span class="cta-icon" aria-hidden="true">→</span>
+          </button>
         </form>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2>2. İşlem Sonucu</h2>
-          <a id="downloadLink" class="btn-secondary btn-sm" href="#" hidden>İndir</a>
-        </div>
-
-        <div id="resultEmpty" class="empty-state">
-          <p>Bir görsel işlediğinizde boyut karşılaştırması, filigranlı önizleme, renk paleti ve ham JSON API yanıtı burada görünür.</p>
-        </div>
-
-        <div id="resultPanel" hidden>
-          <div class="metrics-row">
-            <div class="metric-box">
-              <span class="muted">Orijinal Boyut</span>
-              <strong id="resOrigSize">—</strong>
-            </div>
-            <div class="metric-box">
-              <span class="muted">İşlenmiş Boyut</span>
-              <strong id="resProcSize">—</strong>
-            </div>
-            <div class="metric-box highlight">
-              <span class="muted">Tasarruf</span>
-              <strong id="resSavings">—</strong>
-            </div>
-            <div class="metric-box">
-              <span class="muted">İşlem Süresi</span>
-              <strong id="resTime">—</strong>
-            </div>
-          </div>
-
-          <div class="preview-pair">
-            <figure>
-              <figcaption>Orijinal (<span id="resOrigDim"></span>)</figcaption>
-              <img id="origPreview" alt="Orijinal görsel" />
-            </figure>
-            <figure>
-              <figcaption>İşlenmiş (<span id="resProcDim"></span>)</figcaption>
-              <img id="procPreview" alt="İşlenmiş görsel" />
-            </figure>
-          </div>
-
-          <div class="palette-section">
-            <span class="muted">Baskın Renk Paleti:</span>
-            <div id="colorPalette" class="swatches"></div>
-          </div>
-
-          <details class="json-details" open>
-            <summary>REST API JSON Yanıtı (POST /api/images)</summary>
-            <pre id="jsonOutput"></pre>
-          </details>
-        </div>
-      </div>
+      </aside>
     </section>
 
-    <section class="card">
-      <div class="card-header">
-        <h2>3. Depolama Arşivi (Veritabanı + Disk)</h2>
-        <div class="header-actions">
-          <a href="/api/health" target="_blank" class="btn-secondary btn-sm">/api/health JSON</a>
-          <a href="/docs" target="_blank" class="btn-secondary btn-sm">Swagger API Docs</a>
+    <!-- ARCHIVE CONTACT SHEET -->
+    <section class="archive-wrap" id="archive">
+      <div class="archive-head">
+        <div>
+          <span class="eyebrow mono"><span class="eyebrow-dot"></span>KALICI DİSK &amp; SQLITE ARŞİVİ</span>
+          <h2>Depolanan Görseller</h2>
         </div>
+        <div class="storage-pill mono" id="archiveStorageLine">Depolama yükleniyor…</div>
       </div>
-      <div id="galleryGrid" class="gallery-grid">
-        <p class="muted">Henüz işlenmiş görsel yok.</p>
+
+      <div id="galleryGrid" class="archive-grid">
+        <div class="archive-empty">
+          <p>Henüz depolanmış görsel yok. Yukarıdan bir örnek seçin veya fotoğraf yükleyip işleyin — tüm kayıtlar canlı bulut diskine yazılır.</p>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container">
-      <span>PikselBulut • YMH437 Bulut Bilişim Dönem Projesi — Furkan Canım (22290910)</span>
-      <span id="footerRuntime" class="muted"></span>
+    <div class="footer-inner">
+      <span><strong>PikselBulut</strong> · Furkan Canım (22290910)</span>
+      <span class="mono footer-meta" id="footerRuntime">Bağlanıyor…</span>
     </div>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <!-- TELEMETRY SLIDE-OVER DRAWER -->
+  <div class="backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="telemetryDrawer" aria-hidden="true">
+    <div class="drawer-top">
+      <div>
+        <span class="eyebrow mono"><span class="eyebrow-dot"></span>CANLI BULUT TELEMETRİSİ</span>
+        <h3>Altyapı &amp; Depolama</h3>
+      </div>
+      <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="drawer-content">
+      <div class="tele-grid">
+        <div class="tele-item">
+          <span>Model</span>
+          <strong class="mono accent-ink" id="teleMode">—</strong>
+        </div>
+        <div class="tele-item">
+          <span>Sağlayıcı</span>
+          <strong id="teleProvider">—</strong>
+        </div>
+        <div class="tele-item">
+          <span>Sunucu (Host)</span>
+          <strong class="mono" id="teleHost">—</strong>
+        </div>
+        <div class="tele-item">
+          <span>İşletim Sistemi</span>
+          <strong class="mono" id="teleOs">—</strong>
+        </div>
+        <div class="tele-item">
+          <span>Çalışma Zamanı</span>
+          <strong class="mono" id="telePython">—</strong>
+        </div>
+      </div>
+
+      <div class="disk-box">
+        <div class="param-row">
+          <span class="param-label">Bağlı Depolama Hacmi</span>
+          <span class="mono muted-sm" id="teleDiskPercent">%0</span>
+        </div>
+        <div class="disk-path mono" id="teleStoragePath">—</div>
+        <div class="disk-bar">
+          <div class="disk-fill" id="teleDiskFill" style="width: 2%"></div>
+        </div>
+        <div class="disk-stats mono">
+          <span id="teleDiskUsed">0 MB kullanıldı</span>
+          <span id="teleDiskFree">— GB boş</span>
+        </div>
+      </div>
+
+      <div class="curl-box">
+        <div class="param-row">
+          <span class="param-label">Örnek API İsteği</span>
+          <button type="button" class="mini-copy mono" id="copyCurlBtn">Kopyala</button>
+        </div>
+        <pre class="mono" id="curlSnippet">curl -s /api/health</pre>
+      </div>
+
+      <div class="drawer-actions">
+        <a href="/api/health" target="_blank" class="drawer-link">Ham /api/health JSON ↗</a>
+        <a href="/docs" target="_blank" class="drawer-link">Swagger OpenAPI ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

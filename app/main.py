@@ -124,7 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         output_format: str = Form("WEBP"),
         quality: int = Form(80),
         max_width: str | None = Form(None),
-        watermark_text: str = Form("© PikselBulut — YMH437"),
+        watermark_text: str = Form("© Furkan Canım"),
         watermark_position: str = Form("bottom-right"),
         grayscale: bool = Form(False),
     ) -> dict[str, Any]:
